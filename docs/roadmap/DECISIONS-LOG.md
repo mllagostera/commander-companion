@@ -58,6 +58,9 @@ surfaced the advisories published since October.
   Google ID token verification) and `klauspost/compress` 1.20.1→1.20.2
   (GO-2026-6865, panic, reached through Fiber's responses). Now 0 reachable; the
   unreachable `x/net` and `x/crypto` advisories are left alone.
+  Follow-up the same day: `x/net` 0.60.0→0.65.0 and `x/crypto` 0.57.0→0.62.0
+  clear those too. `x/crypto` provides the `bcrypt` behind password login, so a
+  hash made with the old version was checked against the new one.
 - **Web**: `npm audit fix` plus `npm update @intlify/shared
   @intlify/message-compiler`, all inside the ranges in `package.json`: Nuxt
   4.6.2→4.7.1, Vite 8.3.5→8.4.6 (critical, exposed dev server only), `vue-i18n`
