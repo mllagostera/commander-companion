@@ -25,6 +25,35 @@ Stage section below has the detail.
 
 ## Audit / session history (newest first)
 
+**2026-12-27 — December 2026 advisory sweep.** Asked by the user after a review of
+pending security PRs: there were none here, but Dependabot alerts are disabled on
+the repository and `security-ci` only runs on pull requests, so nothing had
+surfaced the advisories published since October.
+
+- **Go**: `govulncheck` reported two reachable vulnerabilities. `go-jose`
+  4.1.5→4.1.6 (GO-2026-6810, denial of service parsing JWKs, reached through
+  Google ID token verification) and `klauspost/compress` 1.20.1→1.20.2
+  (GO-2026-6865, panic, reached through Fiber's responses). Now 0 reachable; the
+  unreachable `x/net` and `x/crypto` advisories are left alone.
+- **Web**: `npm audit fix` plus `npm update @intlify/shared
+  @intlify/message-compiler`, all inside the ranges in `package.json`: Nuxt
+  4.6.2→4.7.1, Vite 8.3.5→8.4.6 (critical, exposed dev server only), `vue-i18n`
+  11.4.12→11.7.0. No critical advisories left.
+- **`tar` override**: `@mapbox/node-pre-gyp` (via Nitro's `@vercel/nft`) still
+  asks for `tar` ^7.4.0 and the fix is only in 8.0.2, so `overrides` forces it.
+  Gotcha: `tar` 8 dropped the streaming `extract()` that node-pre-gyp's own
+  `install` command uses, so **`node-pre-gyp install` would fail** with "extract
+  needs input or file". Nothing in the tree runs it — `nft` only uses its binary
+  lookup — but a future native dependency that installs through node-pre-gyp
+  would hit this.
+- **Allowlist emptied**: `node-forge` is patched (1.4.6) and `npm audit` no longer
+  reports the `braces` advisory.
+- **Left**: `vue-i18n` 10.0.8, a dev/build-time dependency of
+  `@intlify/vue-i18n-extensions`; `audit-ci` skips dev dependencies.
+- Verified: `govulncheck`, `golangci-lint`, `go test -race` against Postgres 16
+  (CI uses 18), `audit-ci`, `eslint --max-warnings=0`, `nuxt typecheck`, `nuxt
+  build`, and the built server answering `/` and `/login`.
+
 **2026-10-23 — October 2026 advisory sweep (Node, Java, PHP).** Asked by the
 user ("revisa las últimas vulnerabilidades que han salido (nodejs/php/java) y
 mira si estamos afectados"). Findings and actions:
