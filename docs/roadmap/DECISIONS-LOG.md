@@ -84,8 +84,11 @@ surfaced the advisories published since October.
   browser errors still arrive, and no client source map stays in the public
   output after an upload build. New deprecation warnings on upload builds:
   `sourcemaps.disable` and `sourcemaps.filesToDeleteAfterUpload`.
-- **Left**: 3 low advisories, `koa` 2 in `tailwind-config-viewer` (dev server
-  only); the fix is a new `koa` major.
+- **Follow-up, low advisories**: `koa` 3.3.1 forced under
+  `tailwind-config-viewer`, which asks for the unpatched 2.x. It only serves
+  `/_tailwind/` in `nuxt dev`. The viewer gives the same statuses and bodies with
+  both majors, and it still opens in the dev server. `npm audit` is now clean in
+  `web/`.
 - **Follow-up, `scripts/screenshots`**: `sharp` 0.34.5→0.35.6 (libvips, libheif and
   librsvg advisories; outside the old `^0.34.0` range, so `npm audit fix` alone
   couldn't reach it) and `semver` 7.8.6. Local tool, never deployed. Both WebP
