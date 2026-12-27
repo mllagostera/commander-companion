@@ -50,6 +50,10 @@ surfaced the advisories published since October.
   reports the `braces` advisory.
 - **Left**: `vue-i18n` 10.0.8, a dev/build-time dependency of
   `@intlify/vue-i18n-extensions`; `audit-ci` skips dev dependencies.
+- **Follow-up, `scripts/screenshots`**: `sharp` 0.34.5→0.35.6 (libvips, libheif and
+  librsvg advisories; outside the old `^0.34.0` range, so `npm audit fix` alone
+  couldn't reach it) and `semver` 7.8.6. Local tool, never deployed. Both WebP
+  conversions it does give pixel-identical output before and after.
 - Verified: `govulncheck`, `golangci-lint`, `go test -race` against Postgres 16
   (CI uses 18), `audit-ci`, `eslint --max-warnings=0`, `nuxt typecheck`, `nuxt
   build`, and the built server answering `/` and `/login`.
