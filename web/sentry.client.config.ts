@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/nuxt'
 import type { ErrorEvent, EventHint } from '@sentry/nuxt'
+import { sentryDataCollection, stripEventQuery, stripSpanQuery } from './shared/sentry-privacy'
 
 // Diagnostic helper: turn whatever was actually thrown into a readable string,
 // never throwing itself. Used by beforeSend to attach the raw captured value to
@@ -40,8 +41,8 @@ function diagnoseEmptyError(event: ErrorEvent, hint: EventHint): ErrorEvent {
 
 // Browser-side Sentry. Loaded by @sentry/nuxt's module; does nothing unless
 // NUXT_PUBLIC_SENTRY_DSN is set (see runtimeConfig.public.sentryDsn).
-// sendDefaultPii stays off (the SDK default): no IPs, cookies or request
-// bodies are sent.
+// dataCollection keeps IPs, cookies, query strings and request bodies out of
+// the events; the SDK's defaults would send them.
 //
 // The module adds browserTracingIntegration on its own, which continues the
 // trace Nitro started for the SSR render (the sentry-trace/baggage meta tags)
@@ -54,6 +55,8 @@ if (sentryDsn) {
   Sentry.init({
     dsn: sentryDsn,
     tracesSampleRate: sentryTracesSampleRate,
-    beforeSend: diagnoseEmptyError,
+    beforeSend: (event, hint) => stripEventQuery(diagnoseEmptyError(event, hint)),
+    dataCollection: sentryDataCollection,
+    beforeSendSpan: stripSpanQuery,
   })
 }
