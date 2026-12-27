@@ -53,7 +53,16 @@ surfaced the advisories published since October.
   dependencies. `@nuxtjs/i18n` 10.6.0→10.8.0 moves to extensions 9, which no
   longer depends on it. The server-rendered text of `/`, `/login` and
   `/register` is identical before and after in `es`, `en` and `ca`.
-- **Left**: only low and moderate advisories in `web/`.
+- **Follow-up, moderate advisories**: `@sentry/nuxt` 11.1.0→11.29.0 (its bundler
+  plugins used a vulnerable `glob`) and `minimatch` 11 forced under
+  `readdir-glob` 3, which asks for the unpatched 10.x. `readdir-glob` 4 has the
+  same code and only raises that range, and Nitro loads it just for its Azure
+  preset. Checked against a local fake Sentry before and after: server and
+  browser errors still arrive, and no client source map stays in the public
+  output after an upload build. New deprecation warnings on upload builds:
+  `sourcemaps.disable` and `sourcemaps.filesToDeleteAfterUpload`.
+- **Left**: 3 low advisories, `koa` 2 in `tailwind-config-viewer` (dev server
+  only); the fix is a new `koa` major.
 - **Follow-up, `scripts/screenshots`**: `sharp` 0.34.5→0.35.6 (libvips, libheif and
   librsvg advisories; outside the old `^0.34.0` range, so `npm audit fix` alone
   couldn't reach it) and `semver` 7.8.6. Local tool, never deployed. Both WebP
