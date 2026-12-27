@@ -25,6 +25,29 @@ Stage section below has the detail.
 
 ## Audit / session history (newest first)
 
+**2026-12-27 — Personal data in the web's Sentry events.** Found while testing a
+Sentry update against a local fake Sentry. The web configs relied on
+`sendDefaultPii` being off by default, but `@sentry/nuxt` has been on SDK 11
+since it was added (2026-09-30), where that option is gone and `dataCollection`
+collects everything except values whose key looks sensitive. Request bodies are
+sent whole, so login, registration and password reset put the email and the
+plain-text password in Sentry: always on an error, and in the traces of
+successful requests, sampled at 10 % in production.
+
+- `web/shared/sentry-privacy.ts`, used by both configs, turns off user info,
+  cookies, bodies, headers (except the user agent), query parameters and stack
+  frame variables.
+- Gotcha: `urlQueryParams: false` doesn't cover span attributes, the page URL of
+  browser errors or breadcrumbs, which still carried the single-use tokens of
+  the reset and verification links. `beforeSendSpan` and `beforeSend` strip them.
+- Verified with real requests and a browser, before and after: passwords,
+  emails, tokens, cookies and the client IP no longer appear in any envelope,
+  and server and browser errors still arrive.
+- The Go API is not affected: `sentry-go` 0.49 keeps bodies and cookies off
+  unless `SendDefaultPII` or `DataCollection` is set (checked in its source).
+- Not checked: what Sentry actually stored. Its server-side scrubbing may have
+  masked some of it.
+
 **2026-12-27 — December 2026 advisory sweep.** Asked by the user after a review of
 pending security PRs: there were none here, but Dependabot alerts are disabled on
 the repository and `security-ci` only runs on pull requests, so nothing had

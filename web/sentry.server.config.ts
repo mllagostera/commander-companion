@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/nuxt'
 import type { ErrorEvent, EventHint } from '@sentry/nuxt'
+import { sentryDataCollection, stripEventQuery, stripSpanQuery } from './shared/sentry-privacy'
 
 // Diagnostic helper: turn whatever was actually thrown into a readable string,
 // never throwing itself. Used by beforeSend to attach the raw captured value to
@@ -43,8 +44,8 @@ function diagnoseEmptyError(event: ErrorEvent, hint: EventHint): ErrorEvent {
 // reads the same variables as runtimeConfig.public.sentryDsn/
 // sentryTracesSampleRate straight from the environment. Empty DSN = Sentry
 // disabled.
-// sendDefaultPii stays off (the SDK default): the BFF endpoints proxy
-// passwords and session tokens, none of which may end up in an event.
+// dataCollection is not optional: the BFF endpoints proxy passwords and
+// session tokens, and the SDK's defaults send request bodies as they are.
 //
 // Outgoing fetches to the Go backend carry the sentry-trace/baggage headers,
 // which is what links backend errors and spans to this trace.
@@ -54,6 +55,8 @@ if (dsn) {
   Sentry.init({
     dsn,
     tracesSampleRate: Number(process.env.NUXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE) || 0,
-    beforeSend: diagnoseEmptyError,
+    beforeSend: (event, hint) => stripEventQuery(diagnoseEmptyError(event, hint)),
+    dataCollection: sentryDataCollection,
+    beforeSendSpan: stripSpanQuery,
   })
 }
