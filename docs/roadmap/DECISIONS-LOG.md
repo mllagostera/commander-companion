@@ -48,8 +48,12 @@ surfaced the advisories published since October.
   would hit this.
 - **Allowlist emptied**: `node-forge` is patched (1.4.6) and `npm audit` no longer
   reports the `braces` advisory.
-- **Left**: `vue-i18n` 10.0.8, a dev/build-time dependency of
-  `@intlify/vue-i18n-extensions`; `audit-ci` skips dev dependencies.
+- **Follow-up, `vue-i18n` 10.0.8**: a second, build-time copy pulled in by
+  `@intlify/vue-i18n-extensions` 8, invisible to `audit-ci` because it skips dev
+  dependencies. `@nuxtjs/i18n` 10.6.0→10.8.0 moves to extensions 9, which no
+  longer depends on it. The server-rendered text of `/`, `/login` and
+  `/register` is identical before and after in `es`, `en` and `ca`.
+- **Left**: only low and moderate advisories in `web/`.
 - **Follow-up, `scripts/screenshots`**: `sharp` 0.34.5→0.35.6 (libvips, libheif and
   librsvg advisories; outside the old `^0.34.0` range, so `npm audit fix` alone
   couldn't reach it) and `semver` 7.8.6. Local tool, never deployed. Both WebP
